@@ -1,6 +1,6 @@
 package G50.pdp.server;
 
-import G50.pdp.model.User;
+import G50.pdp.entity.User;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -10,7 +10,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.w3c.dom.ls.LSOutput;
 
 @Service
 @RequiredArgsConstructor
