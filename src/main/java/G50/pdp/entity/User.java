@@ -27,22 +27,15 @@ public class User implements UserDetails {
 
     private String password;
 
-    @CollectionTable(
-            name = "user_permission",
-            joinColumns = @JoinColumn(name = "user_id")
-    )
-    @Enumerated(EnumType.STRING)
-    @ElementCollection
-    @Column(name = "permission")
-     private List<PermissionEnum> permissions;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Role role;
 
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        for (PermissionEnum permission : permissions) {
+        for (PermissionEnum permission : this.role.getPermissions()) {
             authorities.add(new SimpleGrantedAuthority(permission.name()));
-
         }
         return authorities;
     }
