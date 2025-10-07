@@ -1,5 +1,6 @@
-package G50.pdp.model;
+package G50.pdp.entity;
 
+import G50.pdp.enums.GenderEnum;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.*;
