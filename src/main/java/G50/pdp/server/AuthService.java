@@ -1,8 +1,11 @@
 package G50.pdp.server;
 
+import G50.pdp.dto.LoginDTO;
 import G50.pdp.entity.User;
+import G50.pdp.security.JWTService;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -15,6 +18,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuthService implements UserDetailsService {
     private final DataSource dataSource;
+    private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
     @Override
     public User loadUserByUsername(String username) {
@@ -39,4 +44,15 @@ public class AuthService implements UserDetailsService {
         throw new UsernameNotFoundException("User not found");
     }
 
+    public String login(LoginDTO loginDTO) {
+        User user = loadUserByUsername(loginDTO.getUsername());
+        String encodedPassword = user.getPassword();
+
+        boolean matches = passwordEncoder.matches(loginDTO.getPassword(), encodedPassword);
+
+        if (!matches)
+            throw new RuntimeException("Incorrect password");
+
+        return jwtService.generateToken(user.getUsername());
+    }
 }
