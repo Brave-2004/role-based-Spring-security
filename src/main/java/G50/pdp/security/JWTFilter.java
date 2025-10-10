@@ -2,14 +2,10 @@ package G50.pdp.security;
 
 import G50.pdp.entity.User;
 import G50.pdp.server.AuthService;
-import com.fasterxml.jackson.databind.ser.Serializers;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -39,12 +35,33 @@ public class JWTFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+
+        String authorization = request.getHeader("Authorization");
         //check bearer auth
         checkBearerAuth(request);
 
         //check basic auth
         checkBasicAuth(request);
+
+
+        //check param token
+        checkParamToken(request);
         filterChain.doFilter(request, response);
+    }
+
+    private void checkParamToken(HttpServletRequest request) {
+        String auth = request.getHeader("auth");
+        if (Objects.isNull(auth))
+            return;
+
+        boolean bearerAuth = auth.startsWith("Bearer ");
+        if (bearerAuth) {
+            checkBearerAuth(request);
+        }
+        boolean basicAuth = auth.startsWith("Basic ");
+        if (basicAuth) {
+            checkBasicAuth(request);
+        }
     }
 
     private void checkBasicAuth(HttpServletRequest request) {
