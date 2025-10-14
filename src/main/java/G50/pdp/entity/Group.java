@@ -1,5 +1,6 @@
 package G50.pdp.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,6 +19,8 @@ public class Group {
 
     private String name;
 
-    @OneToMany(mappedBy = "group",  cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "group")
+    @JsonManagedReference
+    @ToString.Exclude
     private List<Employee> employees;
 }

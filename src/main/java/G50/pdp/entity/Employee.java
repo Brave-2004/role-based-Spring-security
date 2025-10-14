@@ -1,6 +1,7 @@
 package G50.pdp.entity;
 
 import G50.pdp.enums.GenderEnum;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -35,5 +36,7 @@ public class Employee {
     private String phoneNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
+    @ToString.Exclude
     private Group group;
 }
