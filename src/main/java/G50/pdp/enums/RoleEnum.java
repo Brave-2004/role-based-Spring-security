@@ -1,4 +1,4 @@
-package G50.pdp.model;
+package G50.pdp.enums;
 
 public enum RoleEnum {
     ADMIN,

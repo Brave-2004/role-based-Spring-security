@@ -1,12 +1,14 @@
-package G50.pdp.model;
+package G50.pdp.entity;
 
+import G50.pdp.enums.PermissionEnum;
+import G50.pdp.enums.RoleEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.security.Permission;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -22,15 +24,20 @@ public class User implements UserDetails {
     private Integer id;
 
     private String username;
+
     private String password;
-    @Enumerated(EnumType.STRING)
-    private RoleEnum role;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Role role;
 
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        GrantedAuthority grantedAuthority = new SimpleGrantedAuthority("ROLE_" + role.name());
-        return List.of(grantedAuthority);
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        for (PermissionEnum permission : this.role.getPermissions()) {
+            authorities.add(new SimpleGrantedAuthority(permission.name()));
+        }
+        return authorities;
     }
 
 

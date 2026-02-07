@@ -1,9 +1,9 @@
 package G50.pdp.controller;
 
 import G50.pdp.dto.EmployeeDto;
-import G50.pdp.model.Employee;
-import G50.pdp.model.Group;
-import G50.pdp.model.User;
+import G50.pdp.entity.Employee;
+import G50.pdp.entity.Group;
+import G50.pdp.entity.User;
 import G50.pdp.server.AuthService;
 import G50.pdp.server.DataSource;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -12,11 +12,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.Authenticator;
 import java.util.List;
 
 @RestController
@@ -26,7 +23,7 @@ public class EmployeeController {
     public final DataSource dataSource;
     public final AuthService authService;
 
-    @PreAuthorize(value = "hasAnyRole('USER','MANAHER','ADMIN')")
+    @PreAuthorize(value = "hasAnyAuthority('VIEW_EMPLOYEE')")
     @GetMapping(produces = "application/json")
     public List<EmployeeDto> getEmployees(HttpServletRequest request, HttpServletResponse response) throws JsonProcessingException {
         EntityManager entityManager = dataSource.getEntityManager();
@@ -45,7 +42,7 @@ public class EmployeeController {
         )).toList();
     }
 
-    @PreAuthorize(value = "hasAnyRole('MANAHER','ADMIN')")
+    @PreAuthorize(value = "hasAnyAuthority('EDIT_EMPLOYEE')")
     @PostMapping
     public Employee createEmployee(@RequestBody Employee employee) {
         EntityManager entityManager = dataSource.getEntityManager();
@@ -61,9 +58,9 @@ public class EmployeeController {
         return employee;
     }
 
-    @PreAuthorize(value = "hasAnyRole('ADMIN')")
+    @PreAuthorize(value = "hasAnyAuthority('DELETE_EMPLOYEE')")
     @DeleteMapping("/{id}")
-    public void deleteEmployee(@PathVariable(name = "id") Integer id) {
+    public void deleteEmployee(@PathVariable(name =  "id") Integer id) {
         EntityManager entityManager = dataSource.getEntityManager();
         entityManager.getTransaction().begin();
         Employee employeeDto = entityManager.find(Employee.class, id);
